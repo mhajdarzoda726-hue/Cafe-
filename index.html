@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBAN COFFEE | Кафе</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ================= ПЕРЕМЕННЫЕ И СБРОС ================= */
+        :root {
+            --bg: #FDFBF7;
+            --text-main: #2C2621;
+            --text-muted: #7A7066;
+            --accent: #D35400;
+            --accent-hover: #E67E22;
+            --card-bg: #FFFFFF;
+            --header-bg: rgba(253, 251, 247, 0.95);
+            --border: #EAE3D9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+        /* ================= ШАПКА ================= */
+        header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        .nav-links button {
+            background: none; border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px; font-weight: 500;
+            color: var(--text-main);
+            margin-left: 30px; cursor: pointer;
+            transition: color 0.3s;
+        }
+        .nav-links button:hover { color: var(--accent); }
+
+        .cart-icon {
+            position: relative;
+            background: var(--text-main);
+            color: white; border: none;
+            padding: 10px 20px; border-radius: 30px;
+            font-size: 16px; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+            transition: background 0.3s;
+        }
+        .cart-icon:hover { background: var(--accent); }
+        
+        .cart-badge {
+            background: var(--accent); color: white;
+            border-radius: 50%; padding: 2px 8px;
+            font-size: 12px; font-weight: bold;
+        }
+
+        /* ================= ГЛАВНЫЙ ЭКРАН (HERO) ================= */
+        .hero {
+            height: 70vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=1920&auto=format&fit=crop') center/cover;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; color: white;
+            padding: 0 20px; margin-top: 70px;
+        }
+        .hero h1 { font-size: 56px; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .hero p { font-size: 20px; max-width: 600px; font-weight: 300; }
+
+        /* ================= КАТАЛОГ ================= */
+        .catalog-section {
+            padding: 80px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .section-title { font-size: 36px; text-align: center; margin-bottom: 50px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex; flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        .product-img {
+            width: 100%; height: 250px;
+            object-fit: cover;
+        }
+
+        .product-image-wrap { position: relative; }
+        .image-change-btn {
+            position: absolute; top: 12px; right: 12px;
+            border: none; border-radius: 20px;
+            padding: 8px 12px; background: rgba(255,255,255,0.95);
+            color: var(--text-main); font: inherit; font-size: 13px;
+            cursor: pointer;
+        }
+        .image-change-btn:hover { background: white; color: var(--accent); }
+        .image-input { display: none; }
+
+        .product-info { padding: 24px; flex-grow: 1; display: flex; flex-direction: column; }
+        .product-title { font-size: 22px; margin-bottom: 8px; }
+        .product-desc { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; flex-grow: 1; }
+        
+        .product-bottom { display: flex; justify-content: space-between; align-items: center; }
+        .product-price { font-size: 20px; font-weight: 700; color: var(--accent); }
+        
+        .add-btn {
+            background: var(--text-main); color: white;
+            border: none; padding: 10px 20px;
+            border-radius: 8px; cursor: pointer;
+            font-weight: 600; transition: background 0.3s;
+        }
+        .add-btn:hover { background: var(--accent); }
+
+        /* ================= КОРЗИНА (БОКОВАЯ ПАНЕЛЬ) ================= */
+        .cart-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            opacity: 0; visibility: hidden; transition: 0.3s; z-index: 1001;
+        }
+        .cart-overlay.active { opacity: 1; visibility: visible; }
+
+        .cart-sidebar {
+            position: fixed; top: 0; right: -400px;
+            width: 100%; max-width: 400px; height: 100%;
+            background: var(--bg); z-index: 1002;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+            transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            display: flex; flex-direction: column;
+        }
+        .cart-sidebar.active { right: 0; }
+
+        .cart-header {
+            padding: 24px; display: flex;
+            justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .cart-header h2 { font-size: 24px; }
+        .close-cart { background: none; border: none; font-size: 28px; cursor: pointer; color: var(--text-muted); }
+
+        .cart-items { padding: 24px; flex-grow: 1; overflow-y: auto; }
+        .cart-item {
+            display: flex; gap: 16px; margin-bottom: 20px;
+            padding-bottom: 20px; border-bottom: 1px solid var(--border);
+        }
+        .cart-item-img { width: 70px; height: 70px; border-radius: 8px; object-fit: cover; }
+        .cart-item-info { flex-grow: 1; }
+        .cart-item-title { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+        .cart-item-price { color: var(--accent); font-weight: 700; }
+        .cart-item-qty { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .qty-btn { background: #f0f0f0; border: none; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .qty-btn:hover { background: #e0e0e0; }
+        .remove-item { background: none; border: none; color: #d32f2f; cursor: pointer; font-size: 12px; margin-top: 8px; text-decoration: underline; }
+
+        .cart-footer {
+            padding: 24px; border-top: 1px solid var(--border);
+            background: var(--bg);
+        }
+        .cart-total-row { display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+        .checkout-btn {
+            width: 100%; padding: 16px; background: var(--accent); color: white;
+            border: none; border-radius: 12px; font-size: 18px; font-weight: 600;
+            cursor: pointer; transition: background 0.3s;
+        }
+        .checkout-btn:hover { background: var(--accent-hover); }
+
+        /* ================= О КАФЕ ================= */
+        .about-section {
+            padding: 72px 5%;
+            background: #F3EEE7;
+            text-align: center;
+        }
+        .about-section p {
+            max-width: 760px;
+            margin: 0 auto;
+            color: var(--text-muted);
+            font-size: 17px;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 36px; }
+            .header { padding: 15px 5%; }
+            .nav-links { display: flex; align-items: center; gap: 8px; }
+            .nav-links button { margin-left: 0; font-size: 13px; }
+            .cart-icon { padding: 8px 10px; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+            .catalog-section { padding-top: 56px; padding-bottom: 56px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ШАПКА -->
+    <header>
+        <div class="logo" onclick="scrollToCatalog()">URBAN COFFEE.</div>
+        <div class="nav-links">
+            <button onclick="scrollToCatalog()">Меню</button>
+            <button onclick="scrollToAbout()">О нас</button>
+            <button class="cart-icon" onclick="toggleCart()">
+                Корзина <span class="cart-badge" id="cart-count">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+    <section class="hero">
+        <h1>Искусство в каждой чашке</h1>
+        <p>Свежая обжарка, авторские десерты и атмосфера, в которую хочется возвращаться.</p>
+    </section>
+
+    <!-- КАТАЛОГ -->
+    <section class="catalog-section" id="catalog">
+        <h2 class="section-title">Наше Меню</h2>
+        <div class="grid" id="product-grid">
+            <!-- Сюда JS вставит карточки товаров -->
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <h2 class="section-title">О нас</h2>
+        <p>URBAN COFFEE — место для хорошего кофе, свежей выпечки и спокойных встреч. Мы готовим напитки из свежих зёрен и каждый день предлагаем любимые десерты и лёгкие закуски.</p>
+    </section>
+
+    <!-- КОРЗИНА -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h2>Ваш заказ</h2>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items-container">
+            <!-- Сюда JS вставит товары из корзины -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total-row">
+                <span>Итого:</span>
+                <span id="cart-total-price">0 TJS</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">Оформить заказ</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // 1. База данных кафе
+        const menuData = [
+            {
+                id: 1,
+                name: "Капучино Классик",
+                desc: "Двойной эспрессо с нежной молочной пенкой.",
+                price: 25,
+                img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 2,
+                name: "Круассан с миндалем",
+                desc: "Хрустящий снаружи, нежный внутри. Свежая выпечка.",
+                price: 18,
+                img: "https://images.unsplash.com/photo-1549903072-7e6e0bedb7fb?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 3,
+                name: "Латте Раф",
+                desc: "Сливочный вкус с ванильным сахаром.",
+                price: 30,
+                img: "https://images.unsplash.com/photo-1534778101976-62847782c213?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 4,
+                name: "Чизкейк Нью-Йорк",
+                desc: "Классический десерт с ягодным соусом.",
+                price: 35,
+                img: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 5,
+                name: "Айс Американо",
+                desc: "Освежающий черный кофе со льдом.",
+                price: 22,
+                img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 6,
+                name: "Сэндвич с индейкой",
+                desc: "Свежий хлеб, индейка, томаты и соус песто.",
+                price: 40,
+                img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 7,
+                name: "Эспрессо",
+                desc: "Насыщенный кофе с плотной золотистой пенкой.",
+                price: 18,
+                img: "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 8,
+                name: "Флэт уайт",
+                desc: "Двойной эспрессо с тонким слоем бархатистого молока.",
+                price: 28,
+                img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 9,
+                name: "Шоколадный брауни",
+                desc: "Нежный шоколадный десерт с насыщенным вкусом какао.",
+                price: 24,
+                img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?q=80&w=600&auto=format&fit=crop"
+            },
+            {
+                id: 10,
+                name: "Тост с авокадо",
+                desc: "Хрустящий тост с авокадо и свежей зеленью.",
+                price: 38,
+                img: "https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=600&auto=format&fit=crop"
+            }
+        ];
+
+        const imageStorageKey = 'urbanCafeImages';
+
+        function readStoredValue(key, fallback) {
+            try {
+                const value = localStorage.getItem(key);
+                return value ? JSON.parse(value) : fallback;
+            } catch (error) {
+                console.warn('Не удалось прочитать данные браузера:', error);
+                return fallback;
+            }
+        }
+
+        function getImageOverrides() {
+            const value = readStoredValue(imageStorageKey, {});
+            return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        }
+
+        function getProductImage(item) {
+            return getImageOverrides()[item.id] || item.img;
+        }
+
+        // 2. Состояние корзины
+        let cart = readStoredValue('urbanCafeCart', []);
+        if (!Array.isArray(cart)) cart = [];
+        cart = cart.filter(item => item && Number.isInteger(item.id) && Number.isInteger(item.quantity) && item.quantity > 0);
+
+        // 3. Отрисовка каталога
+        function renderCatalog() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = ''; // Очищаем перед отрисовкой
+
+            menuData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image-wrap">
+                        <img src="${getProductImage(item)}" alt="${item.name}" class="product-img">
+                        <button type="button" class="image-change-btn" onclick="document.getElementById('image-input-${item.id}').click()">Изменить фото</button>
+                        <input id="image-input-${item.id}" class="image-input" type="file" accept="image/jpeg,image/png,image/webp" onchange="changeProductImage(event, ${item.id})">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${item.name}</h3>
+                        <p class="product-desc">${item.desc}</p>
+                        <div class="product-bottom">
+                            <span class="product-price">${item.price} TJS</span>
+                            <button class="add-btn" onclick="addToCart(${item.id})">В корзину</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function changeProductImage(event, id) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                alert('Выберите изображение в формате JPG, PNG или WebP.');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onerror = () => alert('Не удалось прочитать выбранное изображение.');
+            reader.onload = () => {
+                const image = new Image();
+                image.onerror = () => alert('Выбранный файл не удалось открыть как изображение.');
+                image.onload = () => {
+                    const scale = Math.min(1, 800 / image.width, 600 / image.height);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(image.width * scale));
+                    canvas.height = Math.max(1, Math.round(image.height * scale));
+                    const context = canvas.getContext('2d');
+                    if (!context) {
+                        alert('Браузер не смог обработать изображение.');
+                        return;
+                    }
+                    context.fillStyle = '#ffffff';
+                    context.fillRect(0, 0, canvas.width, canvas.height);
+                    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                    try {
+                        const overrides = getImageOverrides();
+                        overrides[id] = canvas.toDataURL('image/jpeg', 0.82);
+                        localStorage.setItem(imageStorageKey, JSON.stringify(overrides));
+                        renderCatalog();
+                        updateCartUI();
+                    } catch (error) {
+                        console.error('Не удалось сохранить изображение:', error);
+                        alert('Не удалось сохранить фото. Попробуйте выбрать изображение меньшего размера.');
+                    }
+                };
+                image.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 4. Логика корзины
+        function addToCart(id) {
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ id: id, quantity: 1 });
+            }
+            
+            saveCart();
+            // Легкая анимация открытия корзины при добавлении
+            if (!document.getElementById('cart-sidebar').classList.contains('active')) {
+                toggleCart();
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            saveCart();
+        }
+
+        function changeQuantity(id, delta) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(id);
+                } else {
+                    saveCart();
+                }
+            }
+        }
+
+        // 5. Сохранение и обновление UI
+        function saveCart() {
+            try {
+                localStorage.setItem('urbanCafeCart', JSON.stringify(cart));
+            } catch (error) {
+                console.error('Не удалось сохранить корзину:', error);
+                alert('Не удалось сохранить корзину в этом браузере.');
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const countBadge = document.getElementById('cart-count');
+            const totalPriceEl = document.getElementById('cart-total-price');
+            
+            container.innerHTML = '';
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#777; margin-top:50px;">Ваша корзина пока пуста :(</p>';
+            } else {
+                cart.forEach(cartItem => {
+                    const product = menuData.find(p => p.id === cartItem.id);
+                    if (!product) return;
+                    totalItems += cartItem.quantity;
+                    totalPrice += product.price * cartItem.quantity;
+
+                    const itemHTML = `
+                        <div class="cart-item">
+                            <img src="${getProductImage(product)}" alt="${product.name}" class="cart-item-img">
+                            <div class="cart-item-info">
+                                <h4 class="cart-item-title">${product.name}</h4>
+                                <div class="cart-item-price">${product.price} TJS</div>
+                                <div class="cart-item-qty">
+                                    <button class="qty-btn" onclick="changeQuantity(${product.id}, -1)">-</button>
+                                    <span>${cartItem.quantity}</span>
+                                    <button class="qty-btn" onclick="changeQuantity(${product.id}, 1)">+</button>
+                                </div>
+                                <button class="remove-item" onclick="removeFromCart(${product.id})">Удалить</button>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += itemHTML;
+                });
+            }
+
+            countBadge.innerText = totalItems;
+            totalPriceEl.innerText = totalPrice + ' TJS';
+        }
+  
+        // 6. Вспомогательные функции (Интерфейс)
+        function toggleCart() {
+            document.getElementById('cart-sidebar').classList.toggle('active');
+            document.getElementById('cart-overlay').classList.toggle('active');
+        }
+
+        function scrollToCatalog() {
+            document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToAbout() {
+            document.getElementById('about').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Ваша корзина пуста!');
+                return;
+            }
+            alert('Заказ успешно оформлен! Спасибо за покупку в URBAN COFFEE.');
+            cart = []; // Очищаем корзину
+            saveCart();
+            toggleCart();
+        }
+
+        // 7. Инициализация при запуске
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCatalog();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
+
+
